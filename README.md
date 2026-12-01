@@ -80,6 +80,19 @@ features/
 
 所有购买都需要用户在 Google Play 确认。能查询到优惠不代表账号一定符合领取条件；实际费用、续费时间与订阅资格以 Google Play 显示的信息为准。
 
+## Turkey / iOS IAP parity
+
+该功能对齐 [土区 Gemini Ultra iOS 内购教程](https://www.iamlay.com/post/turkey-gemini-ultra-ios-subscription)（快照 2026-12-01）中针对 `^https://one.google.com/ai\?.*$` 的两条正文重写：
+
+| 原 SKU | 重写后 |
+| --- | --- |
+| `g1.30tb.ai.pro.m` | `g1.30tb.m` |
+| `g1.20tb.m.v2` | `g1.20tb.m` |
+
+**用法**：打开「查询优惠」→「扫描候选 SKU…」→ 选择「土耳其 / iOS 内购对齐（.m SKU）」。模块会查询 `.m` 家族的候选商品，把命中的 SKU 写入本地缓存与查询报告；点击结果条目即可在官方 Play 结算页核对价格。
+
+**限制**：本模块只按商品 ID 调用 Google Play Billing，不会像 Shadowrocket 那样解密并改写 HTTPS 响应，因此不保证与 iOS 端完全一致。SKU 能否被查到取决于账号资格；**TRY 价格只有当 Play（或 Apple）账号区域为土耳其时才会出现**。若账号区域不是土耳其，仍可能查到 SKU，但显示金额会使用账号所在区域的货币，而不是里拉。实际费用与订阅资格以 Google Play 显示为准。
+
 ## Telegram API identity
 
 在项目根目录的 `local.properties` 中配置：

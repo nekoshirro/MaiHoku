@@ -174,6 +174,7 @@ internal class GoogleOneBillingSession(activity: Activity) {
             text(activity, R.string.googleone_scan_free),
             text(activity, R.string.googleone_scan_discount),
             text(activity, R.string.googleone_scan_mixed),
+            text(activity, R.string.googleone_tr_scan_label),
         )
         AlertDialog.Builder(activity)
             .setTitle(text(activity, R.string.googleone_menu_scan))

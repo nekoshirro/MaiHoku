@@ -160,4 +160,7 @@
     <string name="googleone_sku_error_invalid">Invalid SKU. Use letters, numbers, dots, underscores or hyphens.</string>
     <string name="googleone_sku_error_too_many">Too many unique product IDs. Reduce the list.</string>
     <string name="googleone_subscription_renewal_suffix"> · %1$s</string>
+    <string name="googleone_tr_scan_label">Turkey / iOS IAP parity (.m SKUs)</string>
+    <string name="googleone_tr_description">Queries the .m SKUs targeted by the one.google.com / iOS body rewrite. TRY prices appear only for Play accounts whose region is Turkey.</string>
+    <string name="googleone_tr_toggle_label">Turkey / iOS IAP parity</string>
 </resources>

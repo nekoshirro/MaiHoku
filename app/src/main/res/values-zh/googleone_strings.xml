@@ -158,4 +158,7 @@
     <plurals name="googleone_offer_free_days">
         <item quantity="other">免费首期 %1$d 天</item>
     </plurals>
+    <string name="googleone_tr_scan_label">土耳其 / iOS 内购对齐（.m SKU）</string>
+    <string name="googleone_tr_description">查询 one.google.com 正文重写指向的 .m SKU；仅当 Play 账号区域为土耳其时才会显示 TRY 价格。</string>
+    <string name="googleone_tr_toggle_label">土耳其 / iOS 内购对齐</string>
 </resources>

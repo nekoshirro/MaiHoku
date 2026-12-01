@@ -13,6 +13,8 @@ permissions:
 jobs:
   sync:
     name: Sync Xposed module documentation
+    # Only the canonical repo may push to Xposed-Modules-Repo; forks skip this job.
+    if: github.repository == 'XiaoTong6666/MaiHoku'
     runs-on: ubuntu-24.04
     concurrency:
       group: maihoku-xposed-module-repo

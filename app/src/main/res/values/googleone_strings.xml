@@ -3,6 +3,7 @@
     <string name="googleone_query_button">Find offers</string>
     <string name="googleone_query_button_description">Browse Google One offers</string>
     <string name="googleone_menu_title">Google One</string>
+    <string name="googleone_menu_eft_frontier">NEW · Free tier baru (EFT frontier)</string>
     <string name="googleone_menu_default">Query 12 default SKUs</string>
     <string name="googleone_menu_custom">Query SKUs…</string>
     <string name="googleone_menu_paid_presets">Discounted SKU presets…</string>

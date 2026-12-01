@@ -3,6 +3,7 @@
     <string name="googleone_query_button">查询优惠</string>
     <string name="googleone_query_button_description">查询 Google One 优惠</string>
     <string name="googleone_menu_title">Google One</string>
+    <string name="googleone_menu_eft_frontier">NEW · 新免费试用档（EFT frontier）</string>
     <string name="googleone_menu_default">查询默认 12 个 SKU</string>
     <string name="googleone_menu_custom">查询指定 SKU…</string>
     <string name="googleone_menu_paid_presets">付费优惠 SKU 预设…</string>

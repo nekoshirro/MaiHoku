@@ -109,7 +109,7 @@ features/
 
 生成器按 `18m > 15m > 12m > 6m > 3m > 1m`、`.acq` 优先于无后缀、Ultra 优先于 Pro 排序，并去重。当前矩阵约 7,980 个候选（399 批请求）；可随时停止，命中结果会保留。
 
-**用法**：打开「查询优惠」→「扫描候选 SKU…」→ 选择「EFT frontier」。免费时长位于 base plan 之下的 offerId 层，模块不修改报告；命中后查看报告中的 offerId 与计费阶段即可确认。
+**用法**：打开「查询优惠」→ 选择「NEW · Free tier baru (EFT frontier)」直接扫描；也可从「扫描候选 SKU…」→「EFT frontier」进入。免费时长位于 base plan 之下的 offerId 层，模块不修改报告；命中后查看报告中的 offerId 与计费阶段即可确认。
 
 **注意**：每个 `.N` 池都是独立的 Play 优惠 / 资格桶，`.3` 命中不代表 `.4` 可用；候选 SKU 只是待查询的名称，能否命中仍取决于账号资格。实际费用与试用条款以 Google Play 结算页为准。
 

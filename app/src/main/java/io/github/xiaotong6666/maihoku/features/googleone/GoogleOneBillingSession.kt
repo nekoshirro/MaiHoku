@@ -122,6 +122,7 @@ internal class GoogleOneBillingSession(activity: Activity) {
         val activity = activityRef.get() ?: return
         if (closed || activity.isFinishing || activity.isDestroyed) return
         val entries = arrayOf(
+            text(activity, R.string.googleone_menu_eft_frontier),
             text(activity, R.string.googleone_menu_default),
             text(activity, R.string.googleone_menu_custom),
             text(activity, R.string.googleone_menu_paid_presets),
@@ -135,18 +136,29 @@ internal class GoogleOneBillingSession(activity: Activity) {
             .setTitle(text(activity, R.string.googleone_menu_title))
             .setItems(entries) { _, index ->
                 when (index) {
-                    0 -> query(GoogleOneSkuParser.defaultProducts)
-                    1 -> showSkuInput(activity)
-                    2 -> showPaidPresets(activity)
-                    3 -> showSkuScanMenu(activity)
-                    4 -> showSubscriptionStatus()
-                    5 -> showReport(activity)
-                    6 -> showCachedSkuFilters(activity)
-                    7 -> openPlaySubscriptions(activity)
+                    0 -> showEftFrontier(activity)
+                    1 -> query(GoogleOneSkuParser.defaultProducts)
+                    2 -> showSkuInput(activity)
+                    3 -> showPaidPresets(activity)
+                    4 -> showSkuScanMenu(activity)
+                    5 -> showSubscriptionStatus()
+                    6 -> showReport(activity)
+                    7 -> showCachedSkuFilters(activity)
+                    8 -> openPlaySubscriptions(activity)
                 }
             }
             .setNegativeButton(text(activity, R.string.googleone_cancel), null)
             .show()
+    }
+
+    private fun showEftFrontier(activity: Activity) {
+        confirmSkuScan(
+            activity,
+            text(activity, R.string.googleone_menu_eft_frontier),
+            GoogleOneSkuDiscovery.candidates(GoogleOneSkuDiscovery.Family.EFT_FRONTIER),
+            text(activity, R.string.googleone_eft_frontier_description) + "\n\n" +
+                text(activity, R.string.googleone_eft_frontier_warning),
+        )
     }
 
     private fun showPaidPresets(activity: Activity) {

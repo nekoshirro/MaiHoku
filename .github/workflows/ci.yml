@@ -37,8 +37,8 @@ jobs:
     if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || startsWith(github.ref, 'refs/tags/') }}
     uses: ./.github/workflows/release.yml
     with:
-      release_tag: ${{ github.ref == 'refs/heads/main' && 'nightly' || github.ref_name }}
-      release_title: ${{ github.ref == 'refs/heads/main' && 'Nightly Build' || 'Release' }}
+      release_tag: ${{ github.ref == 'refs/heads/main' && format('build-{0}', github.run_number) || github.ref_name }}
+      release_title: ${{ github.ref == 'refs/heads/main' && format('Build {0} (#{1})', needs.build.outputs.version_name, github.run_number) || 'Release' }}
       delete_existing_assets: ${{ github.ref == 'refs/heads/main' }}
       version_name: ${{ needs.build.outputs.version_name }}
       version_code: ${{ needs.build.outputs.version_code }}

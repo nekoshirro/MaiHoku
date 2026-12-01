@@ -2,7 +2,7 @@ package io.github.xiaotong6666.maihoku.features.googleone.catalog
 
 /** Generates candidates from Google One's observed and historical SKU formats. */
 internal object GoogleOneSkuDiscovery {
-    enum class Family { OBSERVED, FREE_TRIAL, INTRO_PRICE, MIXED }
+    enum class Family { OBSERVED, FREE_TRIAL, INTRO_PRICE, MIXED, TR }
 
     val paidPresets = listOf(
         "g1.2tb.ai.12months_ip_90p",
@@ -41,7 +41,7 @@ internal object GoogleOneSkuDiscovery {
     private val fixedPriceTiers = listOf("100gb", "200gb", "2tb", "30gb")
     private val fixedPrices = listOf("0.49", "0.99", "1.49", "2.49", "4.99")
 
-    private val priorityTiers = listOf("ai.ultra", "ai.pro", "play.20tb", "play.ai.pro", "20tb", "30tb")
+    private val priorityTiers = listOf("ai.ultra", "ai.pro", "play.20tb", "play.ai.pro", "20tb", "30tb", "20tb.m", "30tb.m")
     private val priorityDiscounts = listOf(75, 80, 85, 90)
 
     private fun priorityFreeCandidates() = sequence {
@@ -107,6 +107,7 @@ internal object GoogleOneSkuDiscovery {
             Family.FREE_TRIAL -> known + priorityFreeCandidates() + observed.filter { "_ip" !in it } + freeCandidates()
             Family.INTRO_PRICE -> known + priorityPaidCandidates() + observed.filter { "_ip" in it || "_eft" !in it } + presets + paidCandidates()
             Family.MIXED -> known + priorityFreeCandidates() + priorityPaidCandidates() + observed + presets + freeCandidates() + paidCandidates()
+            Family.TR -> known + GoogleOneTrSkus.productIds.asSequence() + priorityPaidCandidates()
         }.distinct().toList()
     }
 }

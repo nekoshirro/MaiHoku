@@ -129,5 +129,6 @@ internal object GoogleOneObservedSkus {
         "g1.play.ai.pro",
         "g1.play.helium",
         "g1.play.helium.student",
-    )
+        // TR / iOS IAP parity — source: iamlay.com (snapshot 2026-12-01)
+    ) + GoogleOneTrSkus.productIds
 }

@@ -2,7 +2,7 @@ package io.github.xiaotong6666.maihoku.features.googleone.catalog
 
 /** Generates candidates from Google One's observed and historical SKU formats. */
 internal object GoogleOneSkuDiscovery {
-    enum class Family { OBSERVED, FREE_TRIAL, INTRO_PRICE, MIXED, TR }
+    enum class Family { OBSERVED, FREE_TRIAL, INTRO_PRICE, MIXED, TR, EFT_FRONTIER }
 
     val paidPresets = listOf(
         "g1.2tb.ai.12months_ip_90p",
@@ -108,6 +108,7 @@ internal object GoogleOneSkuDiscovery {
             Family.INTRO_PRICE -> known + priorityPaidCandidates() + observed.filter { "_ip" in it || "_eft" !in it } + presets + paidCandidates()
             Family.MIXED -> known + priorityFreeCandidates() + priorityPaidCandidates() + observed + presets + freeCandidates() + paidCandidates()
             Family.TR -> known + GoogleOneTrSkus.productIds.asSequence() + priorityPaidCandidates()
+            Family.EFT_FRONTIER -> GoogleOneEftFrontier.productIds.asSequence()
         }.distinct().toList()
     }
 }

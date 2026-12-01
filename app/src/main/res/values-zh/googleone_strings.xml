@@ -161,4 +161,7 @@
     <string name="googleone_tr_scan_label">土耳其 / iOS 内购对齐（.m SKU）</string>
     <string name="googleone_tr_description">查询 one.google.com 正文重写指向的 .m SKU；仅当 Play 账号区域为土耳其时才会显示 TRY 价格。</string>
     <string name="googleone_tr_toggle_label">土耳其 / iOS 内购对齐</string>
+    <string name="googleone_eft_frontier_scan_label">EFT 前沿（iOS/Play/Helium，池 .1-.30）</string>
+    <string name="googleone_eft_frontier_description">扫描 AI Pro / Ultra 的新免费试用命名空间、.1-.30 优惠池与 subs_variant 叠加候选。</string>
+    <string name="googleone_eft_frontier_warning">每个 .N 池都是独立的 Play 优惠/资格桶；免费时长会显示在报告的 offerId 中。</string>
 </resources>

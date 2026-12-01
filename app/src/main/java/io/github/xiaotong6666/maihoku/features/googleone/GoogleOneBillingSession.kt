@@ -175,20 +175,29 @@ internal class GoogleOneBillingSession(activity: Activity) {
             text(activity, R.string.googleone_scan_discount),
             text(activity, R.string.googleone_scan_mixed),
             text(activity, R.string.googleone_tr_scan_label),
+            text(activity, R.string.googleone_eft_frontier_scan_label),
+        )
+        val details = arrayOf(
+            null,
+            null,
+            null,
+            null,
+            null,
+            text(activity, R.string.googleone_eft_frontier_description) + "\n\n" +
+                text(activity, R.string.googleone_eft_frontier_warning),
         )
         AlertDialog.Builder(activity)
             .setTitle(text(activity, R.string.googleone_menu_scan))
             .setItems(choices) { _, index ->
-                confirmSkuScan(activity, choices[index], GoogleOneSkuDiscovery.candidates(families[index]))
+                confirmSkuScan(activity, choices[index], GoogleOneSkuDiscovery.candidates(families[index]), details[index])
             }
             .setNegativeButton(text(activity, R.string.googleone_cancel), null)
             .show()
     }
 
-    private fun confirmSkuScan(activity: Activity, label: String, ids: List<String>) {
-        AlertDialog.Builder(activity)
-            .setTitle(label)
-            .setMessage(
+    private fun confirmSkuScan(activity: Activity, label: String, ids: List<String>, detail: String? = null) {
+        val message = buildString {
+            append(
                 text(
                     activity,
                     R.string.googleone_scan_confirm,
@@ -196,6 +205,11 @@ internal class GoogleOneBillingSession(activity: Activity) {
                     (ids.size + GoogleOneSkuParser.BATCH_SIZE - 1) / GoogleOneSkuParser.BATCH_SIZE,
                 ),
             )
+            if (detail != null) append("\n\n").append(detail)
+        }
+        AlertDialog.Builder(activity)
+            .setTitle(label)
+            .setMessage(message)
             .setNegativeButton(text(activity, R.string.googleone_cancel), null)
             .setPositiveButton(text(activity, R.string.googleone_scan_start)) { _, _ -> query(ids) }
             .show()

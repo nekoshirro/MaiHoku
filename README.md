@@ -93,6 +93,26 @@ features/
 
 **限制**：本模块只按商品 ID 调用 Google Play Billing，不会像 Shadowrocket 那样解密并改写 HTTPS 响应，因此不保证与 iOS 端完全一致。SKU 能否被查到取决于账号资格；**TRY 价格只有当 Play（或 Apple）账号区域为土耳其时才会出现**。若账号区域不是土耳其，仍可能查到 SKU，但显示金额会使用账号所在区域的货币，而不是里拉。实际费用与订阅资格以 Google Play 显示为准。
 
+## EFT 免费试用前沿（Family.EFT_FRONTIER）
+
+旧的无命名空间 `_eft` 与 `_ip_*p` 组合已被 Google 自动退款，模块新增独立生成器，只交叉新维度，避免重复旧轴：
+
+| 维度 | 取值 |
+| --- | --- |
+| 命名空间 | `g1.ios.*`、`g1.play.*`、`g1.helium.*` |
+| 档位 | `ai.ultra`（Ultra）、`ai.pro`（Pro） |
+| 时长 | `18months`、`15months`、`12months`、`6months`、`3months`、`1month` |
+| EFT 池 | 无、`.1` … `.30` |
+| 额外后缀 | `.acq`、`.wb`、`.sep`、`.ss-2026`、`_trial`、`_intro` |
+| subs_variant 叠加 | `-eft`、`-eft-2`、`-eft-ss-2026` |
+| offerId 线索 | `eft-1month` … `eft-18months` |
+
+生成器按 `18m > 15m > 12m > 6m > 3m > 1m`、`.acq` 优先于无后缀、Ultra 优先于 Pro 排序，并去重。当前矩阵约 7,980 个候选（399 批请求）；可随时停止，命中结果会保留。
+
+**用法**：打开「查询优惠」→「扫描候选 SKU…」→ 选择「EFT frontier」。免费时长位于 base plan 之下的 offerId 层，模块不修改报告；命中后查看报告中的 offerId 与计费阶段即可确认。
+
+**注意**：每个 `.N` 池都是独立的 Play 优惠 / 资格桶，`.3` 命中不代表 `.4` 可用；候选 SKU 只是待查询的名称，能否命中仍取决于账号资格。实际费用与试用条款以 Google Play 结算页为准。
+
 ## Telegram API identity
 
 在项目根目录的 `local.properties` 中配置：

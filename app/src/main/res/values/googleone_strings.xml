@@ -163,4 +163,7 @@
     <string name="googleone_tr_scan_label">Turkey / iOS IAP parity (.m SKUs)</string>
     <string name="googleone_tr_description">Queries the .m SKUs targeted by the one.google.com / iOS body rewrite. TRY prices appear only for Play accounts whose region is Turkey.</string>
     <string name="googleone_tr_toggle_label">Turkey / iOS IAP parity</string>
+    <string name="googleone_eft_frontier_scan_label">EFT frontier (iOS/Play/Helium, pools .1-.30)</string>
+    <string name="googleone_eft_frontier_description">Scans new free-trial namespaces, .1-.30 offer pools, and subs_variant stacks for AI Pro / Ultra.</string>
+    <string name="googleone_eft_frontier_warning">Each .N pool is a separate Play offer/eligibility bucket. Free time appears in the offerId column of the report.</string>
 </resources>

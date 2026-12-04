@@ -115,10 +115,10 @@ internal object GoogleOneEftFrontier {
         .distinctBy { it.id }
         .sortedWith(
             compareBy<Candidate>(
-                { -it.months },   // 18m > 15m > 12m > 6m > 3m > 1m
-                { it.tierRank },  // Ultra > Pro
-                { it.suffixRank },// .acq > plain > other extras
-                { it.poolRank },  // base, .1, .2, ... .30
+                { -it.months }, // 18m > 15m > 12m > 6m > 3m > 1m
+                { it.tierRank }, // Ultra > Pro
+                { it.suffixRank }, // .acq > plain > other extras
+                { it.poolRank }, // base, .1, .2, ... .30
                 { it.stackRank },
                 { it.id },
             ),

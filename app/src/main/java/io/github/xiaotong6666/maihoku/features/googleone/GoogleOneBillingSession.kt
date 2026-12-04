@@ -17,6 +17,7 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.ProductDetailsResponseListener
 import com.android.billingclient.api.Purchase
@@ -529,7 +530,9 @@ internal class GoogleOneBillingSession(activity: Activity) {
                         }
                     },
                 )
-                .enablePendingPurchases()
+                .enablePendingPurchases(
+                    PendingPurchasesParams.newBuilder().enableOneTimeProducts().build(),
+                )
                 .build()
             client = billing
             billing.startConnection(
@@ -657,7 +660,7 @@ internal class GoogleOneBillingSession(activity: Activity) {
                             if (!finished.compareAndSet(false, true)) return@post
                             uiHandler.removeCallbacks(watchdog)
                             active--
-                            onBatchResult(index, result.responseCode, result.debugMessage, details.orEmpty())
+                            onBatchResult(index, result.responseCode, result.debugMessage, details.productDetailsList.orEmpty())
                         }
                     },
                 )
@@ -1042,7 +1045,7 @@ internal class GoogleOneBillingSession(activity: Activity) {
                             id,
                             offer,
                             oldPurchase,
-                            BillingFlowParams.ProrationMode.IMMEDIATE_AND_CHARGE_FULL_PRICE,
+                            BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE,
                             requireTimeExtensionCandidate = true,
                         )
                     }
@@ -1273,7 +1276,7 @@ internal class GoogleOneBillingSession(activity: Activity) {
         id: Int,
         offer: AvailableOffer,
         oldPurchase: Purchase? = null,
-        replacementMode: Int = BillingFlowParams.ProrationMode.IMMEDIATE_AND_CHARGE_FULL_PRICE,
+        replacementMode: Int = BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE,
         requireTimeExtensionCandidate: Boolean = false,
     ) {
         if (!isCurrent(id) || activity.isFinishing || activity.isDestroyed) return
@@ -1298,7 +1301,7 @@ internal class GoogleOneBillingSession(activity: Activity) {
                         failure(id, R.string.googleone_offer_refresh_failed, result.responseCode, result.debugMessage)
                         return@ProductDetailsResponseListener
                     }
-                    val product = details.orEmpty().firstOrNull { it.productId == offer.product.productId }
+                    val product = details.productDetailsList.orEmpty().firstOrNull { it.productId == offer.product.productId }
                     val matched = product?.subscriptionOfferDetails.orEmpty().firstOrNull {
                         it.basePlanId == offer.details.basePlanId && it.offerId == offer.details.offerId
                     }
@@ -1388,7 +1391,7 @@ internal class GoogleOneBillingSession(activity: Activity) {
         if (requireTimeExtensionCandidate &&
             (
                 oldPurchase == null ||
-                    replacementMode != BillingFlowParams.ProrationMode.IMMEDIATE_AND_CHARGE_FULL_PRICE ||
+                    replacementMode != BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE ||
                     !GoogleOneReplacementPolicy.isTimeExtensionCandidate(oldPurchase, offer.product.productId)
                 )
         ) {
@@ -1410,7 +1413,7 @@ internal class GoogleOneBillingSession(activity: Activity) {
                 builder.setSubscriptionUpdateParams(
                     BillingFlowParams.SubscriptionUpdateParams.newBuilder()
                         .setOldPurchaseToken(oldPurchase.purchaseToken)
-                        .setReplaceProrationMode(replacementMode)
+                        .setSubscriptionReplacementMode(replacementMode)
                         .build(),
                 )
             }
@@ -1512,27 +1515,27 @@ internal class GoogleOneBillingSession(activity: Activity) {
         )
         private val REPLACEMENT_MODES = listOf(
             ReplacementModeOption(
-                BillingFlowParams.ProrationMode.IMMEDIATE_AND_CHARGE_FULL_PRICE,
+                BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE,
                 R.string.googleone_mode_full,
                 R.string.googleone_mode_full_description,
             ),
             ReplacementModeOption(
-                BillingFlowParams.ProrationMode.IMMEDIATE_WITH_TIME_PRORATION,
+                BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION,
                 R.string.googleone_mode_time,
                 R.string.googleone_mode_time_description,
             ),
             ReplacementModeOption(
-                BillingFlowParams.ProrationMode.IMMEDIATE_WITHOUT_PRORATION,
+                BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITHOUT_PRORATION,
                 R.string.googleone_mode_no_proration,
                 R.string.googleone_mode_no_proration_description,
             ),
             ReplacementModeOption(
-                BillingFlowParams.ProrationMode.DEFERRED,
+                BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED,
                 R.string.googleone_mode_deferred,
                 R.string.googleone_mode_deferred_description,
             ),
             ReplacementModeOption(
-                BillingFlowParams.ProrationMode.IMMEDIATE_AND_CHARGE_PRORATED_PRICE,
+                BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_PRORATED_PRICE,
                 R.string.googleone_mode_prorated,
                 R.string.googleone_mode_prorated_description,
             ),

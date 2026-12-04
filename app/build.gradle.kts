@@ -115,8 +115,8 @@ kotlin {
 
 dependencies {
     compileOnly(libs.libxposed.api)
-    // Keep the same billing protocol as the existing google-ultra Frida implementation.
-    implementation("com.android.billingclient:billing:5.2.1")
+    // Billing 9.1.0 provides item-level replacement used by the AI Pro Plan A flow.
+    implementation("com.android.billingclient:billing:9.1.0")
     implementation(libs.ezxhelper.core)
     implementation(libs.dexkit)
     implementation(libs.nekogram.translator)

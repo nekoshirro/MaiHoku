@@ -6,6 +6,7 @@ MaiHoku 是一个基于 libxposed API 102 的 Android Xposed 模块，目前包�
 - **Termux**：双击终端左侧边缘打开侧边栏。
 - **Google Messages / AOSP Messaging**：在原生设置页注入「小米网络短信」入口，支持 SIM 激活、账号验证、联系人在线状态和网络短信收发。Push 前台服务负责连接恢复、消息持久化和回执；宿主适配器复用短信 App 的原生收件、会话和发送状态流程。当前 Push 连接仅支持 SIM 1，不同宿主版本仍需分别验证兼容性。
 - **Google One**：扫描订阅优惠、筛选免费首期、缓存已发现的 SKU，并通过 Google Play 结算或管理订阅。
+- **Freebies 4 Dec**：Google One 内的 AI Pro 试用叠加与 Plan A 换购菜单；扫描固定 AI Pro 候选 SKU、剔除 15 个月档、把免费试用一次性传入同一个 Play 收银台，并支持 30 GB + Gmail → AI Ultra → 仅 Ultra 的三阶段换购。
 - **Wi-Fi 高级连接**：在 Android Settings 原生 Wi-Fi 连接/修改对话框中选择 WPA2-PSK、WPA3-SAE、WPA2/WPA3 过渡、Open/OWE，并配置 PMF、BSSID、SAE H2E。原生高级选项中的隐藏 SSID、MAC 随机化、IP/DNS、代理和密码及连接/保存流程不变。
 - **Telegram**：
   - 自定义 MTProto API identity。
@@ -46,6 +47,10 @@ features/
     catalog/              # SKU 预设、公开记录与候选生成
     query/                # 查询报告与本地命中缓存
     billing/              # 价格、订阅状态与替换策略
+  aipro/                  # Freebies 4 Dec：AI Pro 试用叠加与 Plan A
+    logic/                # 候选过滤、Plan A 状态机与本地状态
+    AiProHook.kt          # Google One Activity 生命周期
+    AiProBillingSession.kt# Play Billing 查询、收银台与回查
   wifi/                   # Settings 原生 Wi-Fi 高级连接
     core/                 # 原生配置读取与显式字段修改
     policy/               # 安全策略、身份与提交验证
@@ -79,6 +84,31 @@ features/
 - **订阅状态与诊断**：只读查看当前订阅商品、订单状态、自动续订和确认情况，并比较前后两次查询的变化；提供每批响应、失败或未返回商品等统计，可复制或分享不含敏感 Token 的 JSON 报告。
 
 所有购买都需要用户在 Google Play 确认。能查询到优惠不代表账号一定符合领取条件；实际费用、续费时间与订阅资格以 Google Play 显示的信息为准。
+
+## Freebies 4 Dec（AI Pro 试用叠加 / Plan A）
+
+在 Google One 内点击「查询优惠」后，菜单第一项为 **Freebies 4 Dec**。它把原 Frida 脚本的 `pro_trials.py` 与 `multiline_ultra.py` 逻辑搬到设备端，使用 Play Billing 9.1.0 直接查询和拉起收银台。
+
+- **扫描 AI Pro 试用**：查询 18 个固定候选 SKU，只保留首期价格为 0 的 Offer，自动剔除 15 个月档，按时长从短到长排序。结果可逐项查看 SKU、Offer ID、周期和免费时长。
+- **叠加全部试用**：把扫描到的全部免费试用放进同一个 `BillingFlowParams.ProductDetailsParams` 列表，拉起一个 Play 收银台。今日应付应为 US$0.00；用户仍需在 Play 手动完成两次确认。
+- **查看 AI Pro 状态**：只读查询当前 `subs` 订阅，显示商品、状态、确认和自动续订标记，并判断是否存在 AI Pro / Ultra 商品。
+- **Plan A · AI Ultra 替换**：三阶段流程，使用 Billing 9.1.0 的 item 级替换参数：
+  1. `g1.30gb` + `g1.workspace_addon`；
+  2. 保留 30 GB，用 `g1.2tb.ai.annual` 替换 Gmail add-on（`WITHOUT_PRORATION`）；
+  3. 只保留 AI Ultra（`KEEP_EXISTING`）。
+  每个阶段完成后由购买回调或「回查当前订阅」记录最新 `purchaseToken`；状态保存在模块私有 SharedPreferences。
+
+**作用域**：只需勾选 Google One（`com.google.android.apps.subscriptions.red`）；功能入口复用现有 Google One 作用域。
+
+**手动验证**：
+
+1. 在 LSPosed 中启用 MaiHoku，作用域勾选 Google One，强制停止并重开 Google One。
+2. 点击右下角「查询优惠」→「Freebies 4 Dec」。
+3. 先点「查看 AI Pro 状态」确认 Billing 能读到当前订阅。
+4. 点「扫描 AI Pro 试用」；若结果非空，点「叠加全部试用」，核对 Play 收银台今日应付为 US$0.00 后再手动确认。
+5. Plan A 需要账号当前没有任何活跃 Google One 订阅；按阶段 1 → 2 → 3 执行，每阶段完成购买后回到菜单点「回查当前订阅」。
+
+**边界**：候选 SKU 只是待查询名称，是否返回取决于账号资格；15 个月档会被主动剔除；Plan A 依赖 `g1.workspace_addon` 与 `g1.2tb.ai.annual` 在账号侧可用；模块不会自动点击 Play 的订阅或最终确认按钮。
 
 ## Turkey / iOS IAP parity
 

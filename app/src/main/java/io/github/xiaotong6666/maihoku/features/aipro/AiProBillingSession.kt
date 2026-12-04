@@ -56,6 +56,7 @@ internal class AiProBillingSession(activity: Activity) {
     @Volatile private var requestId = 0
 
     @Volatile private var closed = false
+    private var connectionWatchdog: Runnable? = null
     private var verifyingPlanA = false
 
     private val uiHandler = Handler(Looper.getMainLooper())
@@ -69,6 +70,7 @@ internal class AiProBillingSession(activity: Activity) {
         val activity = activityRef.get() ?: return
         if (closed || activity.isFinishing || activity.isDestroyed) return
         val entries = arrayOf(
+            text(activity, R.string.aipro_menu_direct),
             text(activity, R.string.aipro_menu_scan),
             text(activity, R.string.aipro_menu_status),
             text(activity, R.string.aipro_menu_plan_a),
@@ -78,14 +80,112 @@ internal class AiProBillingSession(activity: Activity) {
             .setTitle(text(activity, R.string.aipro_menu_title))
             .setItems(entries) { _, index ->
                 when (index) {
-                    0 -> scanTrials()
-                    1 -> showStatus()
-                    2 -> showPlanAMenu()
-                    3 -> openPlaySubscriptions(activity)
+                    0 -> showDirectSkuPicker()
+                    1 -> scanTrials()
+                    2 -> showStatus()
+                    3 -> showPlanAMenu()
+                    4 -> openPlaySubscriptions(activity)
                 }
             }
             .setNegativeButton(text(activity, R.string.aipro_close), null)
             .show()
+    }
+
+    private fun showDirectSkuPicker() {
+        val activity = activityRef.get() ?: return
+        val skus = AiProTrialCatalog.candidateSkus.toTypedArray()
+        val selected = BooleanArray(skus.size)
+        AlertDialog.Builder(activity)
+            .setTitle(text(activity, R.string.aipro_direct_title))
+            .setMessage(text(activity, R.string.aipro_direct_hint))
+            .setMultiChoiceItems(skus, selected) { _, index, checked -> selected[index] = checked }
+            .setPositiveButton(text(activity, R.string.aipro_direct_checkout)) { _, _ ->
+                val picked = skus.filterIndexed { index, _ -> selected[index] }
+                if (picked.isEmpty()) {
+                    toast(R.string.aipro_direct_none)
+                } else {
+                    queryDirectOffers(picked)
+                }
+            }
+            .setNegativeButton(text(activity, R.string.aipro_cancel), null)
+            .show()
+    }
+
+    private fun queryDirectOffers(productIds: List<String>) {
+        startBilling(R.string.aipro_querying) { billing, id ->
+            showProgress(R.string.aipro_direct_progress_title)
+            queryProducts(billing, id, productIds, { products ->
+                dismissProgress()
+                lastProducts = lastProducts + products.associateBy { it.productId }
+                val offers = products.flatMap { product ->
+                    product.subscriptionOfferDetails.orEmpty().map { offer -> product to offer }
+                }
+                showDirectOffers(offers)
+            }, { code, message ->
+                dismissProgress()
+                toast(R.string.aipro_query_failed, code, message)
+            })
+        }
+    }
+
+    private fun showDirectOffers(offers: List<Pair<ProductDetails, ProductDetails.SubscriptionOfferDetails>>) {
+        val activity = activityRef.get() ?: return
+        if (offers.isEmpty()) {
+            AlertDialog.Builder(activity)
+                .setTitle(text(activity, R.string.aipro_direct_title))
+                .setMessage(text(activity, R.string.aipro_direct_empty))
+                .setPositiveButton(text(activity, R.string.aipro_ok), null)
+                .show()
+            return
+        }
+        val labels = offers.map { (product, offer) ->
+            val phase = offer.pricingPhases.pricingPhaseList.firstOrNull()
+            text(
+                activity,
+                R.string.aipro_offer_row,
+                product.productId,
+                offer.offerId ?: offer.basePlanId ?: "-",
+                phase?.billingPeriod ?: "-",
+                phase?.formattedPrice ?: "-",
+            )
+        }.toTypedArray()
+        AlertDialog.Builder(activity)
+            .setTitle(text(activity, R.string.aipro_direct_title))
+            .setItems(labels) { _, index ->
+                val (product, offer) = offers[index]
+                launchOffer(product, offer.offerToken)
+            }
+            .setNegativeButton(text(activity, R.string.aipro_close), null)
+            .show()
+    }
+
+    private fun launchOffer(product: ProductDetails, offerToken: String) {
+        val activity = activityRef.get() ?: return
+        val billing = client ?: run {
+            toast(R.string.aipro_connection_lost)
+            return
+        }
+        try {
+            val params = BillingFlowParams.newBuilder()
+                .setProductDetailsParamsList(
+                    listOf(
+                        BillingFlowParams.ProductDetailsParams.newBuilder()
+                            .setProductDetails(product)
+                            .setOfferToken(offerToken)
+                            .build(),
+                    ),
+                )
+                .build()
+            val result = billing.launchBillingFlow(activity, params)
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                toast(R.string.aipro_checkout_opened)
+            } else {
+                toast(R.string.aipro_checkout_failed, result.responseCode, result.debugMessage)
+            }
+        } catch (error: Throwable) {
+            Log.e(TAG, "AI Pro direct checkout failed", error)
+            toast(R.string.aipro_checkout_failed, BillingClient.BillingResponseCode.ERROR, error.javaClass.simpleName)
+        }
     }
 
     private fun scanTrials() {
@@ -424,7 +524,10 @@ internal class AiProBillingSession(activity: Activity) {
         val current = requestId
         client?.endConnection()
         client = null
+        connectionWatchdog?.let(uiHandler::removeCallbacks)
+        connectionWatchdog = null
         toast(notice)
+        Log.i(TAG, "Connecting Play Billing, request=$current")
         try {
             val billing = BillingClient.newBuilder(activity.applicationContext)
                 .setListener(
@@ -437,10 +540,23 @@ internal class AiProBillingSession(activity: Activity) {
                 )
                 .build()
             client = billing
+            val watchdog = Runnable {
+                if (!isCurrent(current) || client !== billing) return@Runnable
+                Log.w(TAG, "Play Billing setup timed out, request=$current")
+                toast(R.string.aipro_connection_timeout)
+            }
+            connectionWatchdog = watchdog
+            uiHandler.postDelayed(watchdog, CONNECTION_TIMEOUT_MS)
             billing.startConnection(
                 object : BillingClientStateListener {
                     override fun onBillingSetupFinished(result: BillingResult) {
                         if (!isCurrent(current)) return
+                        uiHandler.removeCallbacks(watchdog)
+                        connectionWatchdog = null
+                        Log.i(
+                            TAG,
+                            "Play Billing setup finished: ${result.responseCode} ${result.debugMessage}",
+                        )
                         if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                             onReady(billing, current)
                         } else {
@@ -449,6 +565,8 @@ internal class AiProBillingSession(activity: Activity) {
                     }
 
                     override fun onBillingServiceDisconnected() {
+                        uiHandler.removeCallbacks(watchdog)
+                        connectionWatchdog = null
                         if (isCurrent(current)) toast(R.string.aipro_connection_lost)
                     }
                 },
@@ -582,6 +700,8 @@ internal class AiProBillingSession(activity: Activity) {
         requestId += 1
         pendingPlanA = null
         verifyingPlanA = false
+        connectionWatchdog?.let(uiHandler::removeCallbacks)
+        connectionWatchdog = null
         client?.endConnection()
         client = null
         dismissProgress()
@@ -647,6 +767,8 @@ internal class AiProBillingSession(activity: Activity) {
         requestId += 1
         pendingPlanA = null
         verifyingPlanA = false
+        connectionWatchdog?.let(uiHandler::removeCallbacks)
+        connectionWatchdog = null
         dismissProgress()
         client?.endConnection()
         client = null
@@ -657,6 +779,7 @@ internal class AiProBillingSession(activity: Activity) {
         const val TAG = "AiPro"
         const val QUERY_BATCH_SIZE = 20
         const val QUERY_TIMEOUT_MS = 20_000L
+        const val CONNECTION_TIMEOUT_MS = 15_000L
         const val VERIFY_RETRIES = 5
         const val VERIFY_RETRY_DELAY_MS = 2_000L
     }

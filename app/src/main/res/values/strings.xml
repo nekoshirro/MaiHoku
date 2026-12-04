@@ -61,7 +61,16 @@
     <!-- AI Pro / Freebies 4 Dec -->
     <string name="aipro_menu_entry">Freebies 4 Dec</string>
     <string name="aipro_menu_title">Freebies 4 Dec</string>
+    <string name="aipro_menu_direct">Choose SKU &amp; checkout</string>
     <string name="aipro_menu_scan">Scan AI Pro trials</string>
+    <string name="aipro_direct_title">Choose SKU</string>
+    <string name="aipro_direct_hint">Pick one or more SKUs, then choose an offer to open Play checkout. No scan needed.</string>
+    <string name="aipro_direct_checkout">Show offers</string>
+    <string name="aipro_direct_progress_title">Loading SKU offers</string>
+    <string name="aipro_direct_empty">Play returned no offers for the selected SKUs.</string>
+    <string name="aipro_direct_none">No SKU selected.</string>
+    <string name="aipro_offer_row">%1$s · %2$s · %3$s · %4$s</string>
+    <string name="aipro_connection_timeout">Play Billing connection timed out. Try again.</string>
     <string name="aipro_menu_status">Check AI Pro status</string>
     <string name="aipro_menu_plan_a">Plan A · AI Ultra replacement</string>
     <string name="aipro_menu_play_subscriptions">Manage subscriptions in Play</string>

@@ -89,6 +89,7 @@ features/
 
 在 Google One 内点击「查询优惠」后，菜单第一项为 **Freebies 4 Dec**。它把原 Frida 脚本的 `pro_trials.py` 与 `multiline_ultra.py` 逻辑搬到设备端，使用 Play Billing 9.1.0 直接查询和拉起收银台。
 
+- **直接选择 SKU 并结算**：不做全量扫描，先勾选一个或多个候选 SKU，只查询所选 SKU，列出全部 Offer（含价格、周期），点任一 Offer 直接拉起 Play 收银台。适合已知目标 SKU 时使用。
 - **扫描 AI Pro 试用**：查询 18 个固定候选 SKU，只保留首期价格为 0 的 Offer，自动剔除 15 个月档，按时长从短到长排序。结果可逐项查看 SKU、Offer ID、周期和免费时长。
 - **叠加全部试用**：把扫描到的全部免费试用放进同一个 `BillingFlowParams.ProductDetailsParams` 列表，拉起一个 Play 收银台。今日应付应为 US$0.00；用户仍需在 Play 手动完成两次确认。
 - **查看 AI Pro 状态**：只读查询当前 `subs` 订阅，显示商品、状态、确认和自动续订标记，并判断是否存在 AI Pro / Ultra 商品。

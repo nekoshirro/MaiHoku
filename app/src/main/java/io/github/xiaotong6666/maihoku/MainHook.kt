@@ -5,6 +5,7 @@ import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
 import io.github.libxposed.api.XposedModuleInterface.SystemServerStartingParam
+import io.github.xiaotong6666.maihoku.features.aipro.AiProHook
 import io.github.xiaotong6666.maihoku.features.googleone.GoogleOneHook
 import io.github.xiaotong6666.maihoku.features.mimessage.host.aosp.AospMessagingHook
 import io.github.xiaotong6666.maihoku.features.mimessage.host.google.GoogleMessagesHook
@@ -80,7 +81,7 @@ class MainHook : XposedModule() {
             GOOGLE_MESSAGES_PACKAGE -> initHooks(runtime, GoogleMessagesHook)
             AOSP_MESSAGING_PACKAGE -> initHooks(runtime, AospMessagingHook)
             MIUI_MESSAGES_PACKAGE, AOSP_PHONE_PACKAGE -> initHooks(runtime, PrivilegedSimIdentityHook)
-            GOOGLE_ONE_PACKAGE -> initHooks(runtime, GoogleOneHook)
+            GOOGLE_ONE_PACKAGE -> initHooks(runtime, GoogleOneHook, AiProHook)
             SETTINGS_PACKAGE -> initHooks(runtime, WifiSettingsHook, WifiPolicyCommitHook)
             in TELEGRAM_PACKAGES -> initHooks(runtime, TelegramHook)
         }

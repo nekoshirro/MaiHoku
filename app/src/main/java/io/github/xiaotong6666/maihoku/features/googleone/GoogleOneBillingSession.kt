@@ -25,6 +25,7 @@ import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import io.github.xiaotong6666.maihoku.R
+import io.github.xiaotong6666.maihoku.features.aipro.AiProSessionRegistry
 import io.github.xiaotong6666.maihoku.features.googleone.billing.GoogleOneReplacementPolicy
 import io.github.xiaotong6666.maihoku.features.googleone.billing.GoogleOneSubscriptionSnapshot
 import io.github.xiaotong6666.maihoku.features.googleone.billing.OfferPhase
@@ -123,6 +124,7 @@ internal class GoogleOneBillingSession(activity: Activity) {
         val activity = activityRef.get() ?: return
         if (closed || activity.isFinishing || activity.isDestroyed) return
         val entries = arrayOf(
+            text(activity, R.string.aipro_menu_entry),
             text(activity, R.string.googleone_menu_eft_frontier),
             text(activity, R.string.googleone_menu_default),
             text(activity, R.string.googleone_menu_custom),
@@ -137,15 +139,16 @@ internal class GoogleOneBillingSession(activity: Activity) {
             .setTitle(text(activity, R.string.googleone_menu_title))
             .setItems(entries) { _, index ->
                 when (index) {
-                    0 -> showEftFrontier(activity)
-                    1 -> query(GoogleOneSkuParser.defaultProducts)
-                    2 -> showSkuInput(activity)
-                    3 -> showPaidPresets(activity)
-                    4 -> showSkuScanMenu(activity)
-                    5 -> showSubscriptionStatus()
-                    6 -> showReport(activity)
-                    7 -> showCachedSkuFilters(activity)
-                    8 -> openPlaySubscriptions(activity)
+                    0 -> AiProSessionRegistry.getOrCreate(activity).showMenu()
+                    1 -> showEftFrontier(activity)
+                    2 -> query(GoogleOneSkuParser.defaultProducts)
+                    3 -> showSkuInput(activity)
+                    4 -> showPaidPresets(activity)
+                    5 -> showSkuScanMenu(activity)
+                    6 -> showSubscriptionStatus()
+                    7 -> showReport(activity)
+                    8 -> showCachedSkuFilters(activity)
+                    9 -> openPlaySubscriptions(activity)
                 }
             }
             .setNegativeButton(text(activity, R.string.googleone_cancel), null)
